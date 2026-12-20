@@ -10,7 +10,11 @@ select the skill? Did following it improve the answer?
 | [Pi](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md) | `.agents/skills/` | `/skill:discovery research` followed by the problem | Check startup diagnostics and use `/reload` after edits. |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/discovery research` followed by the problem | Use the directory name as the command. Keep detailed examples in linked files. |
 
-These are documented integration paths. The offline test suite does not launch these clients.
+These are documented integration paths. The end-to-end scenario (`e2e.sh`) does not launch these clients.
+
+Only Claude Code runs the ideation gate (`scripts/gate.py` as a PreToolUse hook, see the README). In Codex and Pi
+the board still refuses out-of-order phases, but nothing blocks lookup during ideation. In a paired evaluation,
+record whether the gate was installed: it is part of the treatment.
 
 ## Design choices from existing implementations
 

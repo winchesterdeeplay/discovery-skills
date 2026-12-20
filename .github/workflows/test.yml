@@ -7,11 +7,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m unittest -v
-      - run: python3 bench.py packing examples/*.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
+      - run: ./e2e.sh
       - run: python3 experiment.py > study/summary.txt
       - run: python3 holdout.py > study/holdout.txt
       - run: python3 validate.py > study/validation.txt
