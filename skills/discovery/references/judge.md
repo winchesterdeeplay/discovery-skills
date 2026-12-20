@@ -17,6 +17,7 @@ notes and earlier IDEA notes (`board.py read`), plus what lookup found for this 
 >
 > End with one line: `VERDICT: <none|marginal|large|complete> <label such as T3 or I2, or a link, nothing for none>`.
 
-Record it with `board.py write VERDICT "idea=I4 | overlap=large | with=T3 | known=<link>"`. A lens with two
+Record it with `board.py write VERDICT "idea=I4 | overlap=large | with=T3"` for a note on the board, or
+`known=<link>` for outside work. Only the latest verdict on an idea counts. A lens with two
 `large` or `complete` verdicts is retired: the board refuses its further ideas and its budget goes to lenses
 that still find new ground.

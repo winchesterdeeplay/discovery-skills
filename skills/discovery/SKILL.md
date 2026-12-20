@@ -5,7 +5,7 @@ description: Explore original mechanisms for open-ended engineering or research 
 # Discovery
 Use the user's language. Preserve constraints, tools and budget. Record the objective, a measurable baseline, invariants and a stop rule. If unspecified use creative mode and one round. Use sibling skills when available, otherwise follow the steps here.
 
-The run moves through four phases on an idea board (`scripts/board.py`, an append-only ledger in `runs/discovery/`). The board refuses a phase change whose condition is not met, so the order holds without willpower. In Claude Code the hook `scripts/gate.py` blocks outside lookup during ideation.
+The run moves through four phases on an idea board (`scripts/board.py`, an append-only ledger). Run it from the project folder, as `python3 <this skill folder>/scripts/board.py`: the board goes to the project's `runs/discovery/`, and later commands from any subfolder find it. The board refuses a phase change whose condition is not met, so the order holds without willpower. In Claude Code the hook `scripts/gate.py` blocks outside lookup during ideation.
 
 ## 1. Set up: what is already closed
 `python3 scripts/board.py init "<problem>" --axis <name>=<v1,v2,...> ...` with two to four axes that describe where a mechanism lives (for example source of information, moment of action, kind of action). Read the local evidence: the project's own ledger of tried approaches, past verdicts, failed experiments. Write each as `TABOO mechanism=... | origin=... | cell=...`. Your own failures are shown to generators as forbidden ground. Outside solutions are not looked up yet: they anchor ideas instead of excluding them.
@@ -14,7 +14,7 @@ The run moves through four phases on an idea board (`scripts/board.py`, an appen
 Start independent generators, one per lens from [lenses](references/lenses.md), as separate agents that do not see each other. Without subagents, draft each lens in turn and do not reread earlier drafts. Each idea is `IDEA mechanism=... | cell=... | kill_test=...`: a mechanism without a test that could kill it on the data at hand does not count. Parameter tweaks of a TABOO are not ideas. Run `board.py gaps` and send a generator to an empty cell. A generator whose turn ends without a note on the board is asked once what it found, then released. The board allows `phase classify` after enough ideas from at least two lenses.
 
 ## 3. Classify (phase classify, lookup open)
-Now look up prior art, for each idea, to label it, not to replace it. Judge every idea with [the judge](references/judge.md) and write a `VERDICT`. `large` or `complete` overlap discards the idea; a lens with two such verdicts is retired and gets no more budget. State the scope of any novelty claim: new to this board is not new to the world.
+Now look up prior art, for each idea, to label it, not to replace it. A newly found known mechanism can be added as TABOO. Judge every idea with [the judge](references/judge.md) and write a `VERDICT`. `large` or `complete` overlap discards the idea; a lens with two such verdicts is retired and gets no more budget. State the scope of any novelty claim: new to this board is not new to the world.
 
 ## 4. Test (phase test)
 For each surviving idea, start falsifiers from different angles ([falsifiers](references/falsifiers.md)) and record `CLAIM`, then `FAIL` or `RESULT`. Lock input, metric, threshold and baseline before running (discovery-test). Evidence is what ran and what it printed; the board refuses placeholders. Keep a simple baseline eligible to win.

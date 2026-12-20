@@ -32,7 +32,7 @@ Run `python3 cases.py` to reproduce this example and two more. These are operati
 | Read 128 keys, 32 distinct | 128 single reads | 2 batches of 16 unique keys | Combining reads requires a common snapshot and access scope |
 | Split five jobs across two workers | Longest job first | Exact partition wins in 360 of 3,125 inputs | 2,765 ties. Large integer durations can make exact search expensive |
 
-[Source](cases.py) · [Output](study/cases.txt) · [Independent scheduler check](test_validation.py)
+[Source](cases.py) · [Output](study/cases.txt)
 
 ## Quick start
 
@@ -74,10 +74,14 @@ flowchart TD
 
 | Phase | The board allows the next phase when | Refused |
 |---|---|---|
-| ideate | enough IDEA notes from at least two lenses | an idea without `kill_test`, a duplicate of a TABOO, an idea from a retired lens |
-| classify | every idea has a VERDICT | a repeat verdict that does not name what it repeats |
-| test | at least one survivor has a FAIL or RESULT | placeholder evidence such as `tbd`, `should work` |
-| decide | — | — |
+| ideate (TABOO, IDEA) | enough new IDEA notes from at least two lenses | an idea without `kill_test`, a cell off the axes, a duplicate of a TABOO, an idea from a retired lens |
+| classify (TABOO, VERDICT) | every idea has a VERDICT | a repeat that names neither a note (`with=`) nor a known work (`known=`) |
+| test (CLAIM, FAIL, RESULT) | at least one survivor has a FAIL or RESULT | placeholder evidence such as `tbd`, `should work` |
+| decide | back to ideate for the next round | — |
+
+Each phase accepts only its own kinds of note. Parallel writers are serialized by a lock. Every command, refusal
+and gate decision is logged to `runs/discovery/events.jsonl` under the run's id: read it to see what the agents
+tried, for example how often a generator reached for lookup during ideation.
 
 Ideas are placed on axes chosen at `init` (for example source of information × moment of action);
 `board.py gaps` lists the cells nobody touched and the `gap` lens sends a generator there.
@@ -106,10 +110,11 @@ Add to the project's `.claude/settings.json`:
 
 ~~~json
 {"hooks": {"PreToolUse": [{"hooks": [{"type": "command",
-  "command": "python3 .claude/skills/discovery/scripts/gate.py"}]}]}}
+  "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/skills/discovery/scripts/gate.py"}]}]}}
 ~~~
 
-Without a board in phase ideate the hook does nothing. Codex and Pi follow the same phases from the text only.
+The hook finds the board from the session folder upwards, like `board.py`. Without a board in phase ideate it
+does nothing. Codex and Pi follow the same phases from the text only.
 
 ## Benchmarks
 
@@ -160,7 +165,7 @@ Auto uses exhaustive search when affordable and swap otherwise. Use `--method gu
 Python 3.10+ and the standard library. CI uses Python 3.14 for the recorded data. No model calls or credentials are needed.
 
 ~~~sh
-python3 -m unittest -v
+./e2e.sh
 python3 bench.py packing examples/*.json
 python3 experiment.py > study/summary.txt
 python3 holdout.py > study/holdout.txt
