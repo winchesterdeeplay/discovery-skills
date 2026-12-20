@@ -12,6 +12,10 @@ select the skill? Did following it improve the answer?
 
 These are documented integration paths. The offline test suite does not launch these clients.
 
+Only Claude Code runs the ideation gate (`scripts/gate.py` as a PreToolUse hook, see the README). In Codex and Pi
+the board still refuses out-of-order phases, but nothing blocks lookup during ideation. In a paired evaluation,
+record whether the gate was installed: it is part of the treatment.
+
 ## Design choices from existing implementations
 
 - [OpenAI's skill evaluation workflow](https://developers.openai.com/blog/eval-skills/) uses observable checks on a captured run. Here a counterexample must actually cause a failure. A persuasive explanation alone earns no credit. For automatic activation tests, also record the trace. An explicit command bypasses the selection test.

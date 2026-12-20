@@ -56,20 +56,60 @@ Open a fresh session in the parent project. Use `$discovery` in Codex, `/skill:d
 
 ## How it works
 
+Agents asked for something new tend to look up the nearest known solution and tune it. Discovery turns that
+around with an idea board (`scripts/board.py`) that refuses to skip a step, and a hook that blocks lookup while
+ideas are being generated.
+
 ~~~mermaid
 flowchart TD
-    A["Define baseline, invariants and budget"] --> B["First principles · remove one assumption"]
-    B --> C["Diverge · generate distinct mechanisms"]
-    C --> D["TRIZ · identify the conflicting requirements"]
-    D --> E["Test · find an input that separates proposals"]
-    E --> F{"Correct and measurably better?"}
-    F -->|Yes| G["Recommend with limits"]
-    F -->|No| H["Keep baseline and record failure"]
-    G --> I["Archive evidence"]
-    H --> I
+    A["Set up · own failures become TABOO"] --> B["Ideate · one blind generator per lens, lookup blocked"]
+    B --> C["Classify · lookup open, a judge rejects repeats"]
+    C -->|"lens repeats twice"| R["Lens retired"]
+    C --> D["Test · falsifiers attack each survivor from different angles"]
+    D --> E{"Survived its kill test?"}
+    E -->|Yes| G["Recommend with limits"]
+    E -->|No| H["FAIL becomes TABOO of the next round"]
+    H --> B
 ~~~
 
-The [controller](skills/discovery/SKILL.md) selects the depth. Use **quick** for a decision, **creative** for three competing mechanisms, **invent** for cross-domain ideas and **research** for a controlled comparison. **Evolve** prepares an [optional external handoff](skills/discovery/references/integrations.md). **Autonomous** repeats within a stated budget.
+| Phase | The board allows the next phase when | Refused |
+|---|---|---|
+| ideate | enough IDEA notes from at least two lenses | an idea without `kill_test`, a duplicate of a TABOO, an idea from a retired lens |
+| classify | every idea has a VERDICT | a repeat verdict that does not name what it repeats |
+| test | at least one survivor has a FAIL or RESULT | placeholder evidence such as `tbd`, `should work` |
+| decide | — | — |
+
+Ideas are placed on axes chosen at `init` (for example source of information × moment of action);
+`board.py gaps` lists the cells nobody touched and the `gap` lens sends a generator there.
+[Lenses](skills/discovery/references/lenses.md) · [Judge](skills/discovery/references/judge.md) ·
+[Falsifiers](skills/discovery/references/falsifiers.md)
+
+The controller selects the depth: **quick**, **creative**, **invent**, **research**, **evolve** (an
+[optional external handoff](skills/discovery/references/integrations.md)) and **autonomous** (rounds within a
+stated budget).
+
+### Borrowed from Agensh
+
+[Agensh](https://github.com/microsoft/Agensh) coordinates up to 1,024 coding agents through a shared board.
+Four of its mechanisms carry over to a discovery run:
+
+| Agensh | Here |
+|---|---|
+| Typed board notes (`FACT`, `FAIL`, `CLAIM`); a summary without `evidence=` or with a placeholder is refused | TABOO, IDEA, VERDICT, CLAIM, FAIL, RESULT; ideas need a kill test, FAIL and RESULT need real evidence |
+| `adaptive_n_agent`: a worker whose claim repeats another's is stopped and not replaced | a lens judged to repeat known mechanisms twice is retired |
+| Testers racing from angles of their own, then a judge merges them | generators per lens and falsifiers per angle, each blind to the others |
+| Event hooks keep workers on protocol (`publish_nudge`, watchdogs) | `gate.py` blocks lookup in phase ideate; a generator ending without a note is asked once |
+
+### Enforce ideation in Claude Code
+
+Add to the project's `.claude/settings.json`:
+
+~~~json
+{"hooks": {"PreToolUse": [{"hooks": [{"type": "command",
+  "command": "python3 .claude/skills/discovery/scripts/gate.py"}]}]}}
+~~~
+
+Without a board in phase ideate the hook does nothing. Codex and Pi follow the same phases from the text only.
 
 ## Benchmarks
 
