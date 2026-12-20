@@ -14,4 +14,6 @@ jobs:
           python-version: '3.14'
       - run: python3 experiment.py > study/summary.txt
       - run: python3 holdout.py > study/holdout.txt
+      - run: python3 validate.py > study/validation.txt
+      - run: python3 cases.py > study/cases.txt
       - run: git diff --exit-code -- study

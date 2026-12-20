@@ -84,8 +84,53 @@ def search(evaluate, bits, budget, seed=0, method="archive", cell=share):
     return trace
 
 
-def solve(spec, budget=64, seed=0, method="swap"):
+def guided(evaluate, items, limit, budget, seed):
+    """Use known costs to build anchors, then sample unseen exchanges."""
+    from fractions import Fraction
+    rng = random.Random(seed)
+    bits = len(items)
+    results = {}
+    def visit(mask):
+        if len(results) < budget and mask not in results:
+            results[mask] = evaluate(mask)
+
+    visit(0)
+    for weight in (0, 8, 4, 2, 6, 1, 3, 5, 7):
+        def priority(i):
+            cost, a, b = items[i]
+            return (cost == 0, Fraction(weight*a + (8-weight)*b, cost or 1))
+        mask, left = 0, limit
+        for i in sorted(range(bits), key=priority, reverse=True):
+            if items[i][0] <= left:
+                mask |= 1 << i
+                left -= items[i][0]
+        visit(mask)
+    while len(results) < min(budget, 1 << bits):
+        reps = {p: m for m, p in results.items() if p is not None}
+        moves = set()
+        for point in pareto(reps):
+            parent = reps[point]
+            inside = [1 << i for i in range(bits) if parent & (1 << i)]
+            for j in range(bits):
+                if not parent & (1 << j):
+                    moves.update((parent ^ bit) | (1 << j) for bit in inside)
+        choices = sorted(moves.difference(results))
+        if choices:
+            visit(rng.choice(choices))
+        else:
+            mask = rng.randrange(1 << bits)
+            while mask in results:
+                mask = rng.randrange(1 << bits)
+            visit(mask)
+    return list(results.items())
+
+
+def solve(spec, budget=64, seed=0, method="auto"):
     """Select a portfolio from a trusted local JSON-compatible project list."""
+    if type(budget) is not int or budget < 1:
+        raise ValueError("Positive integer trial count required")
+    if not isinstance(spec, dict) or not {"budget", "items"} <= spec.keys():
+        raise ValueError("Expected budget and items")
     limit = spec["budget"]
     items = spec["items"]
     if type(limit) is not int or limit < 0 or not isinstance(items, list) or not items:
@@ -103,10 +148,24 @@ def solve(spec, budget=64, seed=0, method="swap"):
                 b += y
         return (a, b) if cost <= limit else None
 
-    trace = search(evaluate, len(items), budget, seed, method)
+    size = 1 << len(items)
+    if method == "auto":
+        method = "exact" if size <= budget else "swap"
+    if method == "exact":
+        if size > budget:
+            raise ValueError("Exhaustive enumeration exceeds trial limit")
+        trace = [(m, evaluate(m)) for m in range(size)]
+    elif method == "guided":
+        trace = guided(evaluate, items, limit, budget, seed)
+    else:
+        trace = search(evaluate, len(items), min(size, budget), seed, method)
     representatives = {p: m for m, p in trace if p is not None}
-    return {"evaluations": len(trace), "unique": len(set(m for m, _ in trace)),
-            "frontier": [{"objectives": point, "indices": [
+    return {"method": method, "exhaustive": len({m for m, _ in trace}) == size,
+            "evaluations": len(trace), "unique": len(set(m for m, _ in trace)),
+            "frontier": [{"objectives": point,
+                          "cost": sum(row[0] for i, row in enumerate(items)
+                                      if representatives[point] & (1 << i)),
+                          "indices": [
                 i for i in range(len(items)) if representatives[point] & (1 << i)]}
                 for point in pareto(representatives)]}
 
@@ -119,7 +178,7 @@ if __name__ == "__main__":
     cli.add_argument("input", type=Path)
     cli.add_argument("--trials", type=int, default=64)
     cli.add_argument("--seed", type=int, default=0)
-    cli.add_argument("--method", choices=["random", "hill", "archive", "swap"], default="swap")
+    cli.add_argument("--method", choices=["auto", "exact", "guided", "random", "hill", "archive", "swap"], default="auto")
     args = cli.parse_args()
     print(json.dumps(solve(json.loads(args.input.read_text()), args.trials,
                            args.seed, args.method), indent=2))

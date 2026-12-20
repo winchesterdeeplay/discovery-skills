@@ -35,3 +35,28 @@ An independent enumeration of 4096 masks per instance provided the denominator.
 Intervals use 5000 paired bootstrap samples of seeds within each generator without
 multiple comparison correction. CPU time can differ. The facility scores approach
 the ceiling, with 65 ties. [Raw data](holdout.csv) and [summary](holdout.txt).
+
+## Guided search on additive projects
+
+[Plan](validation.md) · [Raw pairs](validation.csv) · [Output](validation.txt) · [Implementation](../validate.py)
+
+On 200 further seeds (2000–2199), guided search first sorts known item values
+per cost at nine objective weights. It then samples unseen one-for-one exchanges
+around current Pareto points and restarts when moves run out. Swap sees only
+scores, while guided sees all item attributes. Both spent 64 distinct evaluations.
+Preprocessing and CPU time are outside the budget. The comparison measures
+the benefit of exploiting known structure on this generator.
+
+| Metric | Swap | Guided | Paired change in pp (95% interval) | Win/tie/loss |
+|---|---:|---:|---:|---:|
+| Area | 89.29% | 98.75% | +9.46 (8.46 to 10.50) | 178/15/7 |
+| Best sum | 95.98% | 99.58% | +3.60 (2.98 to 4.22) | 121/64/15 |
+
+At seed 2082 both find the best sum, but guided covers 92.89% against 94.21%
+for swap. Optimizing one scalar can hide missing alternatives. Exchange generation
+can use quadratic space per frontier point. Prefer small portfolios and comparable
+objective scales. No facility result is claimed for guided search.
+
+The [original pilot controller](pilot/controller.md) predates the new tie-breaking
+instructions. [Engineering fixtures](cases.txt) exercise hand-written mechanisms.
+No fresh language model outputs enter these comparisons.

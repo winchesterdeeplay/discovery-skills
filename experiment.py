@@ -38,13 +38,19 @@ def pilot():
                    len(offered) - len(points), 5 - len(offered))
 
 
-def instance(domain, seed):
+def generated_rows(domain, seed):
     rng = random.Random(seed)
     if domain == 'projects':
         rows = [(rng.randint(2, 8), rng.randint(1, 20), rng.randint(1, 20))
                 for _ in range(12)]
     else:
         rows = [(1, rng.randint(1, 255), rng.randint(1, 255)) for _ in range(12)]
+
+    return rows
+
+
+def instance(domain, seed):
+    rows = generated_rows(domain, seed)
 
     def evaluate(mask):
         cost = a = b = 0
