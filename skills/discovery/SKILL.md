@@ -18,3 +18,6 @@ Inspect local evidence. Subject to required checks, defer looking up solutions u
 
 ## Decide
 Use discovery-archive to separate useful outliers from verified winners. Try to falsify the leader with a counterexample. Deliver mechanisms, actual evidence, remaining uncertainty and a recommendation in the requested format. Report only completed tests. For strict machine output keep notes out of the response.
+
+## When the user needs a portfolio
+Define diversity by what changes for the user. For conflicting objectives, build an anchor at each extreme, then deliberately fill the largest uncovered gap. Work backwards from a desired outcome and change the bottleneck, rather than nudging the current winner. Check each constraint again. Remove dominated options and duplicates in outcome space. If the task is discrete and small, prefer exact enumeration when allowed. In larger spaces use scripts/frontier.py with a trusted local evaluator, neighbors and domain-specific cell function. Never treat coverage as proof of originality.
