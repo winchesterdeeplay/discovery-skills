@@ -63,14 +63,14 @@ def instance(domain, seed):
     return evaluate
 
 
-def trials():
+def trials(seeds=range(60), methods=METHODS):
     for domain in ('projects', 'facilities'):
-        for seed in range(60):
+        for seed in seeds:
             evaluate = instance(domain, seed)
             all_points = [p for i in range(4096) if (p := evaluate(i)) is not None]
             optimal = area(all_points)
             best = max(map(sum, all_points))
-            for method in METHODS:
+            for method in methods:
                 trace = search(evaluate, 12, 64, seed, method)
                 pts = [p for _, p in trace if p is not None]
                 yield (domain, seed, method, area(pts)/optimal, max(map(sum, pts))/best,
